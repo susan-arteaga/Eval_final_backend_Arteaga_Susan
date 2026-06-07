@@ -1,0 +1,47 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: todocamisetas_app
+    volumes:
+      - .:/var/www
+    networks:
+      - todocamisetas_network
+    depends_on:
+      - db
+
+  web:
+    image: nginx:stable-alpine
+    container_name: todocamisetas_web
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    networks:
+      - todocamisetas_network
+    depends_on:
+      - app
+
+  db:
+    image: mysql:8.0
+    container_name: todocamisetas_db
+    environment:
+      MYSQL_DATABASE: todocamisetas
+      MYSQL_USER: todocamisetas_user
+      MYSQL_PASSWORD: todocamisetas_pass
+      MYSQL_ROOT_PASSWORD: root_pass
+    ports:
+      - "3307:3306"
+    volumes:
+      - dbdata:/var/lib/mysql
+    networks:
+      - todocamisetas_network
+
+networks:
+  todocamisetas_network:
+    driver: bridge
+
+volumes:
+  dbdata:
